@@ -32,18 +32,11 @@ import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.model.github.GitHubModelsChatModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.model.mistralai.MistralAiChatModel;
+import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.vertexai.gemini.VertexAiGeminiChatModel;
 import org.springframework.stereotype.Component;
-import org.thingsboard.server.common.data.ai.model.chat.AmazonBedrockChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.AnthropicChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.AzureOpenAiChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.GitHubModelsChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.GoogleAiGeminiChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.GoogleVertexAiGeminiChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.Langchain4jChatModelConfigurer;
-import org.thingsboard.server.common.data.ai.model.chat.MistralAiChatModelConfig;
-import org.thingsboard.server.common.data.ai.model.chat.OpenAiChatModelConfig;
+import org.thingsboard.server.common.data.ai.model.chat.*;
 import org.thingsboard.server.common.data.ai.provider.AmazonBedrockProviderConfig;
 import org.thingsboard.server.common.data.ai.provider.AzureOpenAiProviderConfig;
 import org.thingsboard.server.common.data.ai.provider.GoogleVertexAiGeminiProviderConfig;
@@ -69,6 +62,23 @@ class Langchain4jChatModelConfigurerImpl implements Langchain4jChatModelConfigur
                 .frequencyPenalty(chatModelConfig.frequencyPenalty())
                 .presencePenalty(chatModelConfig.presencePenalty())
                 .maxTokens(chatModelConfig.maxOutputTokens())
+                .timeout(toDuration(chatModelConfig.timeoutSeconds()))
+                .maxRetries(chatModelConfig.maxRetries())
+                .build();
+    }
+
+    @Override
+    public ChatModel configureChatModel(OllamaChatModelConfig chatModelConfig) {
+        return OllamaChatModel.builder()
+                .baseUrl(chatModelConfig.providerConfig().baseUrl())
+//                .apiKey(chatModelConfig.providerConfig().apiKey())
+                .modelName(chatModelConfig.modelId())
+                .temperature(chatModelConfig.temperature())
+                .topP(chatModelConfig.topP())
+                .topK(chatModelConfig.topK())
+                .repeatPenalty(chatModelConfig.repeatPenalty())
+                .numPredict(chatModelConfig.numPredict())
+                .numCtx(chatModelConfig.numCtx())
                 .timeout(toDuration(chatModelConfig.timeoutSeconds()))
                 .maxRetries(chatModelConfig.maxRetries())
                 .build();

@@ -34,6 +34,7 @@ export interface AiModel extends Omit<BaseData<AiModelId>, 'label'>, HasTenantId
       region?: string;
       accessKeyId?: string;
       secretAccessKey?: string;
+      baseUrl?: string;
     };
     modelId: string;
     temperature?: number;
@@ -42,6 +43,9 @@ export interface AiModel extends Omit<BaseData<AiModelId>, 'label'>, HasTenantId
     frequencyPenalty?: number;
     presencePenalty?: number;
     maxOutputTokens?: number;
+    repeatPenalty?: number;
+    numPredict?: number;
+    numCtx?: number;
   }
 }
 
@@ -57,7 +61,8 @@ export enum AiProvider {
   MISTRAL_AI = 'MISTRAL_AI',
   ANTHROPIC = 'ANTHROPIC',
   AMAZON_BEDROCK = 'AMAZON_BEDROCK',
-  GITHUB_MODELS = 'GITHUB_MODELS'
+  GITHUB_MODELS = 'GITHUB_MODELS',
+  OLLAMA = 'OLLAMA'
 }
 
 export const AiProviderTranslations = new Map<AiProvider, string>(
@@ -69,7 +74,8 @@ export const AiProviderTranslations = new Map<AiProvider, string>(
     [AiProvider.MISTRAL_AI , 'ai-models.ai-providers.mistral-ai'],
     [AiProvider.ANTHROPIC , 'ai-models.ai-providers.anthropic'],
     [AiProvider.AMAZON_BEDROCK , 'ai-models.ai-providers.amazon-bedrock'],
-    [AiProvider.GITHUB_MODELS , 'ai-models.ai-providers.github-models']
+    [AiProvider.GITHUB_MODELS , 'ai-models.ai-providers.github-models'],
+    [AiProvider.OLLAMA , 'ai-models.ai-providers.ollama']
   ]
 );
 
@@ -84,7 +90,8 @@ export const ProviderFieldsAllList = [
   'serviceVersion',
   'region',
   'accessKeyId',
-  'secretAccessKey'
+  'secretAccessKey',
+  'baseUrl'
 ];
 
 export const ModelFieldsAllList = ['temperature', 'topP', 'topK', 'frequencyPenalty', 'presencePenalty', 'maxOutputTokens'];
@@ -191,6 +198,17 @@ export const AiModelMap = new Map<AiProvider, { modelList: string[], providerFie
       modelFieldsList: ['temperature', 'topP', 'frequencyPenalty', 'presencePenalty', 'maxOutputTokens'],
     },
   ],
+  [
+    AiProvider.OLLAMA,
+    {
+      modelList: [
+        'qwen3:1.7b',
+        'gpt-oss:20b',
+      ],
+      providerFieldsList: ['baseUrl'],
+      modelFieldsList: ['temperature', 'topP', 'topK', 'repeatPenalty', 'numPredict', 'numCtx'],
+    },
+  ],
 ]);
 
 export const AiRuleNodeResponseFormatTypeOnlyText: AiProvider[] = [AiProvider.AMAZON_BEDROCK, AiProvider.ANTHROPIC, AiProvider.GITHUB_MODELS];
@@ -216,7 +234,8 @@ export interface AiModelWithUserMsg {
       projectId?: string;
       location?: string;
       serviceAccountKey?: string;
-      fileName?: string
+      fileName?: string;
+      baseUrl?: string;
     };
     modelId: string;
     maxRetries: number;

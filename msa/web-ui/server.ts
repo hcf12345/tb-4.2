@@ -95,8 +95,8 @@ let connections: Socket[] = [];
             });
         }
 
-        app.use(historyApiFallback());
-        app.use(compression());
+        app.use(historyApiFallback() as any);
+        app.use(compression() as any);
 
         const root = path.join(webDir, 'public');
 

@@ -1,0 +1,52 @@
+
+package org.thingsboard.server.common.data.ai.model.chat;
+
+import dev.langchain4j.model.chat.ChatModel;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Builder;
+import lombok.With;
+import org.thingsboard.server.common.data.ai.provider.AiProvider;
+import org.thingsboard.server.common.data.ai.provider.OllamaProviderConfig;
+
+@Builder
+public record OllamaChatModelConfig(
+        @NotNull @Valid OllamaProviderConfig providerConfig,
+        @NotBlank String modelId,
+        @PositiveOrZero Double temperature,
+        @Positive @Max(1) Double topP,
+        @PositiveOrZero Integer topK,
+        @PositiveOrZero Double repeatPenalty,
+        @Positive Integer numPredict,
+        @Positive Integer numCtx,
+//        @Positive Integer numThread,
+        @With @Positive Integer timeoutSeconds,
+        @With @PositiveOrZero Integer maxRetries
+) implements AiChatModelConfig<OllamaChatModelConfig> {
+    // 实现必要的方法
+    @Override
+    public AiProvider provider() {
+        return AiProvider.OLLAMA;
+    }
+
+    @Override
+    public ChatModel configure(Langchain4jChatModelConfigurer configurer) {
+        return configurer.configureChatModel(this);
+    }
+
+    @Override
+    public boolean supportsJsonMode() {
+        return true;
+    }
+}
+
+
+//        @PositiveOrZero Integer topK,
+//        @PositiveOrZero Double repeatPenalty,
+//        @Positive Integer numPredict,
+//        @Positive Integer numCtx,
+//        @Positive Integer numThread,
